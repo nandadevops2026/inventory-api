@@ -1,7 +1,7 @@
 {
   "name": "inventory-api",
   "version": "1.0.0",
-  "description": "Small Node.js + PostgreSQL inventory service used to practise Jenkins pipelines",
+  "description": "Small Node.js + PostgreSQL inventory service used to practise Jenkins pipelines - Modified by Nanda",
   "main": "src/server.js",
   "license": "MIT",
   "private": true,
