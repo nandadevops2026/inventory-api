@@ -1,0 +1,80 @@
+# The Jenkins lab. Run on the RHEL VM:
+#   cp .env.example .env      # then set DOCKER_GID (see README)
+#   docker compose up -d --build
+#
+# Containers:
+#   jenkins      the controller, UI on http://<vm-ip>:8080
+#   registry     a private image registry on localhost:5000
+#   staging-db   PostgreSQL for the staging environment
+#   prod-db      PostgreSQL for the production environment
+services:
+  jenkins:
+    build: .
+    container_name: jenkins
+    restart: unless-stopped
+    ports:
+      - "8080:8080"     # web UI
+      - "50000:50000"   # inbound agents (module 5)
+    volumes:
+      # Same path inside and outside the container, so when a pipeline asks
+      # the host's Docker to mount the workspace, the path exists on the host.
+      - /var/jenkins_home:/var/jenkins_home:z
+      # The host's Docker daemon. Powerful: anyone who can run a pipeline can
+      # control Docker on this VM. Fine for a lab, discussed in module 8.
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add:
+      - "${DOCKER_GID}"
+    # RHEL runs SELinux in enforcing mode, which blocks containers from
+    # using the Docker socket. This turns SELinux labelling off for this
+    # one container only.
+    security_opt:
+      - label=disable
+    environment:
+      JAVA_OPTS: "-Duser.timezone=Asia/Kolkata"
+
+  registry:
+    image: registry:2
+    container_name: registry
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    volumes:
+      - registry-data:/var/lib/registry
+
+  staging-db:
+    image: postgres:16-alpine
+    container_name: staging-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: inventory
+      POSTGRES_USER: inventory_staging
+      POSTGRES_PASSWORD: "${STAGING_DB_PASSWORD}"
+    ports:
+      - "5433:5432"
+    volumes:
+      - staging-db-data:/var/lib/postgresql/data
+    networks: [envs]
+
+  prod-db:
+    image: postgres:16-alpine
+    container_name: prod-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: inventory
+      POSTGRES_USER: inventory_prod
+      POSTGRES_PASSWORD: "${PROD_DB_PASSWORD}"
+    ports:
+      - "5434:5432"
+    volumes:
+      - prod-db-data:/var/lib/postgresql/data
+    networks: [envs]
+
+networks:
+  # Deployed app containers join this network to reach their database.
+  envs:
+    name: inventory-envs
+
+volumes:
+  registry-data:
+  staging-db-data:
+  prod-db-data:

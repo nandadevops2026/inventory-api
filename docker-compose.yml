@@ -1,0 +1,41 @@
+# Run the whole app on your own machine, no Jenkins involved:
+#   docker compose up --build
+#   curl localhost:3000/ready
+# This is what the pipeline automates, step by step.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: inventory
+      POSTGRES_USER: inventory
+      POSTGRES_PASSWORD: inventory
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "inventory", "-d", "inventory"]
+      interval: 2s
+      retries: 20
+
+  migrate:
+    image: flyway/flyway:11
+    command: >
+      -url=jdbc:postgresql://db:5432/inventory
+      -user=inventory -password=inventory
+      -locations=filesystem:/flyway/sql
+      migrate
+    volumes:
+      - ./db/migrations:/flyway/sql:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://inventory:inventory@db:5432/inventory
+      APP_ENV: local
+    ports:
+      - "3000:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully

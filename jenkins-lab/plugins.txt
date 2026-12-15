@@ -1,0 +1,28 @@
+# Pipeline core (Declarative + Scripted, stages, input, stash, etc.)
+workflow-aggregator
+pipeline-stage-view
+pipeline-graph-view
+# Source control
+git
+github
+github-branch-source
+# Build tools: Node.js installed by Jenkins itself (module 4)
+nodejs
+# Containers
+docker-workflow
+# Credentials
+credentials-binding
+ssh-credentials
+plain-credentials
+# Agents over SSH (module 5)
+ssh-slaves
+# Test and coverage reports
+junit
+coverage
+# Quality of life
+timestamper
+ws-cleanup
+ansicolor
+# Security and configuration as code (module 8)
+matrix-auth
+configuration-as-code

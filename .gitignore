@@ -1,0 +1,5 @@
+node_modules/
+reports/
+.nyc_output/
+backups/
+.env
