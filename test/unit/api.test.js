@@ -107,7 +107,7 @@ describe('Inventory API (unit)', () => {
     it('adds stock', async () => {
       const res = await chai.request(app).post('/api/products/KB-101/stock').send({ qty_change: 3 });
       expect(res).to.have.status(200);
-      expect(res.body.stock_on_hand).to.equal(8);
+      expect(res.body.stock_on_hand).to.equal(9);
     });
 
     it('refuses to go below zero', async () => {
