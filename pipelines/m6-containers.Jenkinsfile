@@ -1,6 +1,6 @@
 // Module 6: containers do the work.
 // Needs a node with the label "docker" whose user can run docker commands
-// (the controller in this lab, or the RHEL agent from module 5).
+// (in this lab: the RHEL agent from module 5, labelled "rhel docker").
 //
 // Compare with module 4: no NodeJS tool to install, no versions to manage on
 // the agent. Each stage brings its own container image.
@@ -14,6 +14,11 @@ pipeline {
 
     environment {
         IMAGE = "inventory-api:m6-${BUILD_NUMBER}"
+        // Containers run as the agent's uid (-u 1002:1002 on rhel-vm), which has no
+        // home folder inside node:22-alpine, so npm would try to write its cache to /.npm.
+        // Keep npm's cache (and its logs) in the workspace instead. Jenkins passes this
+        // variable into every container, so it covers both Node containers below.
+        npm_config_cache = "${env.WORKSPACE}/.npm"
     }
 
     stages {
